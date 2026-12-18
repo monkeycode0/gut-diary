@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}历史记录 · 肠道小记{% endblock %}
+{% block main %}
+<div class="page-heading">
+  <p class="eyebrow">慢慢看，不着急</p>
+  <h1>历史记录</h1>
+  <p class="page-sub">共 {{ records|length }} 条，按时间从新到旧排列。</p>
+</div>
+
+{% if records %}
+<div class="record-list history-list">
+  {% for item in records %}
+  <article class="record-card record-card-row">
+    <a class="record-link" href="/records/{{ item.id }}">
+      <span class="record-thumb">
+        {% if item.image_url %}
+        <img src="{{ item.image_url }}" alt="" loading="lazy">
+        {% else %}
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M9 22c0-6 3-10 7-10s7 4 7 10c0 2-1.6 3-3.6 3h-6.8C10.6 25 9 24 9 22z"/>
+          <path d="M13 22.5c.8.7 1.9 1.1 3 1.1s2.2-.4 3-1.1"/>
+        </svg>
+        {% endif %}
+      </span>
+      <span class="record-main">
+        <span class="record-date">{{ item.created_at|dt }}</span>
+        <span class="record-title">Bristol {{ item.bristol_type }} 型 · {{ item.bristol_label }}</span>
+        <span class="record-meta">{{ item.color_label }}{% if item.note %} · 有备注{% endif %}</span>
+      </span>
+      {% if item.level %}
+      <span class="tag {{ 'tag-urgent' if item.level == 'urgent' else 'tag-care' }}">{{ level_labels[item.level] }}</span>
+      {% endif %}
+      <span class="chevron" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M9.5 6.5l5.5 5.5-5.5 5.5"/></svg>
+      </span>
+    </a>
+    <form method="post" action="/records/{{ item.id }}/delete" data-confirm="删除后无法恢复，确定删除这条记录吗？">
+      <button class="icon-button" type="submit" aria-label="删除 {{ item.created_at|dt }} 的记录">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7"/>
+        </svg>
+      </button>
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-card">
+  <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+    <ellipse cx="60" cy="86" rx="34" ry="6" fill="#EADFD2"/>
+    <rect x="34" y="30" width="52" height="46" rx="10" fill="#F2D9CC"/>
+    <path d="M45 45h30M45 55h30M45 65h18" stroke="#B98A6B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M86 22c-8 1-12 7-11 14 8-1 12-6 11-14z" fill="#8FAE9B"/>
+  </svg>
+  <p class="empty-title">还没有历史记录</p>
+  <p class="empty-text">每一次简单的记录，都会慢慢连成自己的节律。</p>
+  <a class="btn btn-secondary btn-small" href="/new">去记一次</a>
+</div>
+{% endif %}
+
+<p class="privacy-note">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="5" y="10" width="14" height="9.5" rx="2.5"/>
+    <path d="M8.5 10V7.8a3.5 3.5 0 0 1 7 0V10"/>
+  </svg>
+  这些内容只保存在这台设备上
+</p>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}这次记录 · 肠道小记{% endblock %}
+{% block main %}
+<a class="back-link" href="/history">← 返回历史</a>
+
+<article class="result">
+  <section class="card result-hero">
+    <div class="result-hero-top">
+      <div class="result-photo-wrap">
+        {% if record.image_url %}
+        <img class="result-photo" src="{{ record.image_url }}" alt="本次记录的照片缩略图">
+        {% else %}
+        <div class="result-photo result-photo-empty" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="M12 34c0-9 5-16 12-16s12 7 12 16c0 3-2.4 5-5.6 5H17.6c-3.2 0-5.6-2-5.6-5z"/>
+            <path d="M19 34c1.4 1.3 3 2 5 2s3.6-.7 5-2"/>
+          </svg>
+        </div>
+        {% endif %}
+      </div>
+      <div class="result-hero-text">
+        <p class="meta-line">{{ record.created_at|dt('full') }} · {{ record.mode_label }}</p>
+        <h1 class="result-summary">{{ record.analysis.summary }}</h1>
+      </div>
+    </div>
+    <div class="meta-chips">
+      <span class="meta-chip">
+        <b>Bristol {{ record.analysis.bristol.type }}</b> · {{ record.bristol_label }}
+      </span>
+      <span class="meta-chip">
+        <i class="dot color-{{ record.color_key }}" aria-hidden="true"></i>{{ record.color_label }}
+      </span>
+      <span class="meta-chip">{{ frequency_labels[record.frequency] }}</span>
+      <span class="meta-chip">{{ duration_labels[record.duration] }}</span>
+    </div>
+  </section>
+
+  {% if record.flags %}
+  <section class="flag-banner {{ 'flag-urgent' if urgent_count else 'flag-care' }}" aria-labelledby="flag-title">
+    <div class="flag-head">
+      <span class="flag-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M12 3.5l8.5 15a1.5 1.5 0 0 1-1.3 2.3H4.8a1.5 1.5 0 0 1-1.3-2.3l8.5-15z"/>
+          <path d="M12 9v5M12 17.2v.2"/>
+        </svg>
+      </span>
+      <div>
+        <h2 id="flag-title">{{ '有几项需要尽快留意' if urgent_count else '有几点建议近期留意' }}</h2>
+        <p>下面由固定规则筛出，不是诊断结论。别慌，按提示处理就好。</p>
+      </div>
+    </div>
+    <ul class="flag-list">
+      {% for flag in record.flags %}
+      <li>
+        <div class="flag-title-row">
+          <strong>{{ flag.title }}</strong>
+          <span class="flag-tag">{{ level_labels[flag.level] }}</span>
+        </div>
+        <p>{{ flag.detail }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if urgent_count %}
+    <p class="flag-footnote">如果症状明显、持续加重，或你拿不准，直接去医院会更稳妥。</p>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="calm-banner" aria-labelledby="calm-title">
+    <span class="calm-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M12 20.5s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.8c0 5.7-7.5 10-7.5 10z"/>
+      </svg>
+    </span>
+    <div>
+      <h2 id="calm-title">这次没有触发红 flag 提示</h2>
+      <p>继续按自己的节奏观察和记录就好，不用过度紧张。</p>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card info-card">
+    <div class="section-heading">
+      <span class="icon-badge sage" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M2.8 12S6 6.5 12 6.5 21.2 12 21.2 12 18 17.5 12 17.5 2.8 12 2.8 12z"/>
+        </svg>
+      </span>
+      <h2>照片与记录里看到的</h2>
+    </div>
+    <ul class="info-list">
+      {% for item in record.analysis.observations %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card info-card">
+    <div class="section-heading">
+      <span class="icon-badge cream" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M5 19c0-6 4-13 14-14 1 10-4 15-10 15H5z"/>
+          <path d="M5 19c2-5 6-9 11-11"/>
+        </svg>
+      </span>
+      <h2>可能相关因素</h2>
+    </div>
+    <ul class="info-list">
+      {% for item in record.analysis.possible_factors %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card info-card">
+    <div class="section-heading">
+      <span class="icon-badge coral" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M12 20.5s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.8c0 5.7-7.5 10-7.5 10z"/>
+        </svg>
+      </span>
+      <h2>日常建议</h2>
+    </div>
+    <ul class="info-list">
+      {% for item in record.analysis.advice %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="care-card">
+    <div class="section-heading">
+      <span class="icon-badge deep" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M12 21s-7.5-4.4-7.5-10.5A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 7.5 3.5C19.5 16.6 12 21 12 21z"/>
+          <path d="M12 11v6M9 14h6"/>
+        </svg>
+      </span>
+      <h2>什么时候该就医</h2>
+    </div>
+    <ul class="info-list">
+      {% for item in record.analysis.when_to_seek_care %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if record.note %}
+  <section class="card note-card">
+    <h2>你的备注</h2>
+    <p>{{ record.note }}</p>
+  </section>
+  {% endif %}
+
+  <section class="disclaimer-box" aria-label="免责声明">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6l7-3z"/>
+      <path d="M9 12l2 2 4-4"/>
+    </svg>
+    <p>{{ record.analysis.disclaimer }}</p>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-secondary" type="button" data-print>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M7 9V4.5h10V9"/>
+        <rect x="4.5" y="9" width="15" height="7.5" rx="2"/>
+        <path d="M7 14h10v5.5H7z"/>
+      </svg>
+      打印
+    </button>
+    <a class="btn btn-ghost" href="/records/{{ record.id }}/export.md" download>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 4v10M8 10.5l4 4 4-4"/>
+        <path d="M5 19.5h14"/>
+      </svg>
+      导出 Markdown
+    </a>
+    <form method="post" action="/records/{{ record.id }}/delete" data-confirm="删除后无法恢复，确定删除这条记录吗？">
+      <button class="btn btn-danger-ghost" type="submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7"/>
+          <path d="M10 10.5v6M14 10.5v6"/>
+        </svg>
+        删除
+      </button>
+    </form>
+  </div>
+  <p class="actions-hint">删除会同时移除本机上的这张照片。</p>
+</article>
+{% endblock %}

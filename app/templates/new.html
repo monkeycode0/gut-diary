@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "_macros.html" import bristol_art %}
+{% block title %}新建记录 · 肠道小记{% endblock %}
+{% block main %}
+{% set v = values or {} %}
+{% set selected_symptoms = v.get('symptoms', []) or [] %}
+<a class="back-link" href="/">← 回到首页</a>
+
+<div class="page-heading">
+  <p class="eyebrow">大约 1 分钟</p>
+  <h1>记下这一次</h1>
+  <p class="page-sub">不用想得太复杂，选最接近的就好。</p>
+</div>
+
+{% if error %}
+<div class="alert" role="alert">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7.8v5M12 16v.2"/>
+  </svg>
+  <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<form class="record-form" method="post" action="/records" enctype="multipart/form-data">
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">01</span>
+      <h2>放一张照片</h2>
+      <span class="optional">选填</span>
+    </div>
+    <p class="section-hint">只用于这次记录，会压缩并去掉位置信息。</p>
+
+    <div class="upload-card" id="upload-card">
+      <div class="upload-placeholder" id="upload-placeholder">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <rect x="8" y="18" width="48" height="34" rx="9" fill="#F7E8DC"/>
+          <path d="M24 18l3-5h10l3 5" fill="#F2C879"/>
+          <circle cx="32" cy="35" r="10" fill="#FBF7F2"/>
+          <circle cx="32" cy="35" r="6" fill="#E8846B"/>
+          <circle cx="45" cy="25" r="2" fill="#8FAE9B"/>
+        </svg>
+        <strong>拍一张，或从相册选</strong>
+        <span>JPG / PNG / WebP · 最大 10MB</span>
+      </div>
+      <img class="upload-preview" id="upload-preview" alt="所选照片的预览" hidden>
+    </div>
+
+    <input class="sr-only" id="photo-camera" type="file" name="photo" accept="image/*" capture="environment">
+    <input class="sr-only" id="photo-gallery" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+
+    <div class="upload-actions">
+      <label class="btn btn-ghost btn-small" for="photo-camera">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4.5 8.5h3l1.4-2.2h6.2L16.5 8.5h3a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5z"/>
+          <circle cx="12" cy="13.6" r="3.2"/>
+        </svg>
+        拍照
+      </label>
+      <label class="btn btn-ghost btn-small" for="photo-gallery">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/>
+          <circle cx="9" cy="9.5" r="1.6"/>
+          <path d="M4.5 16l5-4.5 4 3.5 3.5-3 3.5 3"/>
+        </svg>
+        从相册选
+      </label>
+      <button class="btn btn-text btn-small" type="button" id="photo-clear" hidden>移除照片</button>
+    </div>
+    <p class="field-hint" id="photo-hint">也可以不传照片，直接填写下面的问卷。</p>
+  </section>
+
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">02</span>
+      <h2>Bristol 分型</h2>
+      <span class="required-badge">必选</span>
+    </div>
+    <p class="section-hint">回忆一下这次的样子，选最接近的一型就好。</p>
+
+    <fieldset class="field-group">
+      <legend class="sr-only">Bristol 分型</legend>
+      <div class="bristol-grid">
+        {% for n in range(1, 8) %}
+        <label class="option-card">
+          <input type="radio" name="bristol_type" value="{{ n }}" required
+                 {% if v.get('bristol_type')|string == n|string %}checked{% endif %}>
+          <span class="option-body">
+            {{ bristol_art(n) }}
+            <span class="option-title"><b>{{ n }}</b> {{ bristol_short[n] }}</span>
+            <span class="option-desc">{{ bristol_labels[n] }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">03</span>
+      <h2>颜色</h2>
+      <span class="required-badge">必选</span>
+    </div>
+    <fieldset class="field-group">
+      <legend class="sr-only">颜色</legend>
+      <div class="chip-grid">
+        {% for key, label in color_labels.items() %}
+        <label class="chip">
+          <input type="radio" name="color" value="{{ key }}" required
+                 {% if v.get('color') == key %}checked{% endif %}>
+          <span><i class="dot color-{{ key }}" aria-hidden="true"></i>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">04</span>
+      <h2>频率</h2>
+      <span class="required-badge">必选</span>
+    </div>
+    <fieldset class="field-group">
+      <legend class="sr-only">排便频率</legend>
+      <div class="pill-group">
+        {% for key, label in frequency_labels.items() %}
+        <label class="chip">
+          <input type="radio" name="frequency" value="{{ key }}" required
+                 {% if v.get('frequency') == key %}checked{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">05</span>
+      <h2>持续多久了</h2>
+      <span class="required-badge">必选</span>
+    </div>
+    <fieldset class="field-group">
+      <legend class="sr-only">持续时间</legend>
+      <div class="pill-group">
+        {% for key, label in duration_labels.items() %}
+        <label class="chip">
+          <input type="radio" name="duration" value="{{ key }}" required
+                 {% if v.get('duration') == key %}checked{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">06</span>
+      <h2>伴随症状</h2>
+      <span class="optional">可多选</span>
+    </div>
+    <p class="section-hint">没有的话，选「无」就好。</p>
+    <fieldset class="field-group">
+      <legend class="sr-only">伴随症状</legend>
+      <div class="chip-grid">
+        {% for key, label in symptom_labels.items() %}
+        <label class="chip">
+          <input type="checkbox" name="symptoms" value="{{ key }}"
+                 {% if key in selected_symptoms %}checked{% endif %}
+                 {% if key == 'none' %}data-none{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="card form-card">
+    <div class="section-heading compact">
+      <span class="step-badge">07</span>
+      <h2>还有什么想记的</h2>
+      <span class="optional">选填</span>
+    </div>
+    <label class="field-label" for="note">备注</label>
+    <textarea id="note" name="note" rows="4" maxlength="1000"
+              placeholder="比如：昨晚吃了很辣的东西、最近在吃铁剂、这两天睡得不太好…">{{ v.get('note', '') }}</textarea>
+    <p class="field-hint"><span id="note-count">0</span> / 1000</p>
+  </section>
+
+  <div class="submit-area">
+    <button class="btn btn-primary btn-wide" type="submit" id="submit-button">
+      存下这次记录
+    </button>
+    <p class="submit-hint">提交后会立刻在本机生成结果，不需要联网。</p>
+  </div>
+</form>
+{% endblock %}

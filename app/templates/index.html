@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}肠道小记 · 今天，肠道还好吗？{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">{{ greeting }}，欢迎回来</p>
+    <h1>今天，肠道还好吗？</h1>
+    <p class="hero-sub">拍一张，记一笔，安心一点。</p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 120 120" focusable="false">
+      <circle cx="60" cy="60" r="52" fill="#F7E8DC"/>
+      <path d="M37 71c0-15 10-27 23-27s23 12 23 27c0 8-6 13-14 13H51c-8 0-14-5-14-13z" fill="#E8846B" opacity=".92"/>
+      <circle cx="51" cy="69" r="3.4" fill="#FBF7F2"/>
+      <circle cx="69" cy="69" r="3.4" fill="#FBF7F2"/>
+      <path d="M55 78c2 2 4 3 5 3s3-1 5-3" stroke="#FBF7F2" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M92 30c-8 2-12 8-11 15 8-1 12-7 11-15z" fill="#8FAE9B"/>
+      <path d="M86 45c1-5 3-9 6-12" stroke="#6F8F7C" stroke-width="2" stroke-linecap="round"/>
+      <path d="M27 34c2-4 5-5 8-4-1 4-4 6-8 4z" fill="#F2C879"/>
+    </svg>
+  </div>
+</section>
+
+<a class="btn btn-primary btn-cta" href="/new">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M4.5 8.5h3l1.4-2.2h6.2L16.5 8.5h3a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5z"/>
+    <circle cx="12" cy="13.6" r="3.2"/>
+  </svg>
+  开始记录
+</a>
+
+<p class="privacy-note">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="5" y="10" width="14" height="9.5" rx="2.5"/>
+    <path d="M8.5 10V7.8a3.5 3.5 0 0 1 7 0V10"/>
+  </svg>
+  不需要注册，所有内容只留在这台设备上
+</p>
+
+<section class="section">
+  <div class="section-heading">
+    <h2>最近记录</h2>
+    {% if recent %}<a class="text-link" href="/history">全部</a>{% endif %}
+  </div>
+
+  {% if recent %}
+  <div class="record-list">
+    {% for item in recent %}
+    <a class="record-card" href="/records/{{ item.id }}">
+      <span class="record-thumb">
+        {% if item.image_url %}
+        <img src="{{ item.image_url }}" alt="" loading="lazy">
+        {% else %}
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M9 22c0-6 3-10 7-10s7 4 7 10c0 2-1.6 3-3.6 3h-6.8C10.6 25 9 24 9 22z"/>
+          <path d="M13 22.5c.8.7 1.9 1.1 3 1.1s2.2-.4 3-1.1"/>
+        </svg>
+        {% endif %}
+      </span>
+      <span class="record-main">
+        <span class="record-date">{{ item.created_at|dt }}</span>
+        <span class="record-title">Bristol {{ item.bristol_type }} 型 · {{ item.bristol_label }}</span>
+        <span class="record-meta">{{ item.color_label }}{% if item.flag_count %} · {{ item.flag_count }} 项提示{% endif %}</span>
+      </span>
+      {% if item.level %}
+      <span class="tag {{ 'tag-urgent' if item.level == 'urgent' else 'tag-care' }}">{{ level_labels[item.level] }}</span>
+      {% endif %}
+      <span class="chevron" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M9.5 6.5l5.5 5.5-5.5 5.5"/></svg>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-card">
+    <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+      <ellipse cx="60" cy="86" rx="34" ry="6" fill="#EADFD2"/>
+      <path d="M36 62c0-15 10-27 24-27s24 12 24 27c0 8-6 13-14 13H50c-8 0-14-5-14-13z" fill="#F2D9CC"/>
+      <circle cx="52" cy="60" r="2.6" fill="#B98A6B"/>
+      <circle cx="68" cy="60" r="2.6" fill="#B98A6B"/>
+      <path d="M55 68c1.8 1.6 3.4 2.3 5 2.3s3.2-.7 5-2.3" stroke="#B98A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M82 25c-8 1-12 7-11 14 8-1 12-6 11-14z" fill="#8FAE9B"/>
+      <path d="M76 39c1-5 3-8 6-11" stroke="#6F8F7C" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <p class="empty-title">还没有记录</p>
+    <p class="empty-text">第一次，从一个简单的观察开始。</p>
+    <a class="btn btn-secondary btn-small" href="/new">记下第一次</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="soft-tip">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 20.5s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.8c0 5.7-7.5 10-7.5 10z"/>
+  </svg>
+  <p>红 flag 由固定规则判断，只提示「何时该就医」，不会替你下结论。</p>
+</section>
+{% endblock %}

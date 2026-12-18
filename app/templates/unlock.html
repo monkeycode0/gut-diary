@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}需要口令 · 肠道小记{% endblock %}
+{% block main %}
+<div class="page-heading">
+  <p class="eyebrow">只给自己看</p>
+  <h1>先对一下口令</h1>
+  <p class="page-sub">这台设备上的手账设置了访问口令。</p>
+</div>
+
+{% if error %}
+<div class="alert" role="alert">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7.8v5M12 16v.2"/>
+  </svg>
+  <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<form class="card form-card" method="post" action="/unlock">
+  <label class="field-label" for="password">访问口令</label>
+  <input class="text-input" id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <div class="submit-area">
+    <button class="btn btn-primary btn-wide" type="submit">进入手账</button>
+  </div>
+</form>
+{% endblock %}
